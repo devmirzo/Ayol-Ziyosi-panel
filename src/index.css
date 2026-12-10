@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+/* ===== Ayol ziyosi: ranglar va iOS uslubi ===== */
+
+:root {
+  --radius: 1rem;
+
+  --background: #F9F9E0;
+  --foreground: #2E1F25;
+  --card: #FFFFFA;
+  --card-foreground: #2E1F25;
+  --popover: #FFFFFA;
+  --popover-foreground: #2E1F25;
+
+  --primary: #FF9EAA;
+  --primary-foreground: #3A1824;
+  --secondary: #FFD0D0;
+  --secondary-foreground: #5A2A36;
+  --muted: #F0EFCC;
+  --muted-foreground: #7A6A70;
+  --accent: #FFE3E3;
+  --accent-foreground: #3A1824;
+
+  --destructive: #D6455D;
+  --border: #E7E5C3;
+  --input: #E3E0BB;
+  --ring: #FF9EAA;
+
+  --success: #4CAF7D;
+  --success-foreground: #0B2A1A;
+  --warning: #F2B04A;
+  --warning-foreground: #3A2600;
+  --brand: #3AA6B9;
+  --brand-foreground: #0B2F38;
+  --brand-ink: #1F7A8C;
+
+  --chart-1: #FF7D8F;
+  --chart-2: #3AA6B9;
+  --chart-3: #F2B04A;
+  --chart-4: #7BC8A4;
+  --chart-5: #B78AC9;
+}
+
+.dark {
+  --background: #1B1317;
+  --foreground: #F9F9E0;
+  --card: #261B20;
+  --card-foreground: #F9F9E0;
+  --popover: #2B1F25;
+  --popover-foreground: #F9F9E0;
+
+  --primary: #FF9EAA;
+  --primary-foreground: #3A1824;
+  --secondary: #4A2E36;
+  --secondary-foreground: #FFD0D0;
+  --muted: #33252B;
+  --muted-foreground: #B9AAB0;
+  --accent: #3A2830;
+  --accent-foreground: #F9F9E0;
+
+  --destructive: #F0707F;
+  --border: #3A2C32;
+  --input: #43333A;
+  --ring: #FF9EAA;
+
+  --success: #5CC48F;
+  --success-foreground: #06240F;
+  --warning: #F5C063;
+  --warning-foreground: #2E1E00;
+  --brand: #4FBFD2;
+  --brand-foreground: #062A31;
+  --brand-ink: #6FD0E0;
+
+  --chart-1: #FF9EAA;
+  --chart-2: #4FBFD2;
+  --chart-3: #F5C063;
+  --chart-4: #8FD6B0;
+  --chart-5: #C9A2DA;
+}
+
+@theme inline {
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-ink: var(--brand-ink);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* iOS uslubidagi shaffof (xira) fon: pastki tab-bar va sarlavhalar uchun */
+@utility glass {
+  background: color-mix(in oklab, var(--background) 78%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Telefon "xavfsiz zonalari" (Telegram va iOS) */
+@utility safe-top {
+  padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+}
+
+@utility safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+}
+
+/* Sahifa almashganda yengil paydo bo'lish */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-page {
+  animation: page-in 0.28s ease-out both;
+}
+
+/* Gorizontal ro'yxatda skroll chizig'ini yashirish */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
