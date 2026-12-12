@@ -6,10 +6,22 @@ import { RequireStaff } from "@/components/require-staff"
 import { AuthProvider } from "@/lib/auth"
 import { useTheme } from "@/lib/theme"
 import AdminLayout from "@/pages/admin/admin-layout"
+import ClubPage from "@/pages/club"
+import EditProfilePage from "@/pages/edit-profile"
 import HabitsPage from "@/pages/habits"
 import HomePage from "@/pages/home"
+import PaymentsPage from "@/pages/payments"
 import ProfilePage from "@/pages/profile"
 import Soon from "@/pages/soon"
+import StatsPage from "@/pages/stats"
+import AdminApplications from "@/pages/admin/applications"
+import AdminDashboard from "@/pages/admin/dashboard"
+import AdminAudit from "@/pages/admin/audit"
+import AdminBroadcasts from "@/pages/admin/broadcasts"
+import AdminMembers from "@/pages/admin/members"
+import AdminPayments from "@/pages/admin/payments"
+import AdminSettings from "@/pages/admin/settings"
+import MorePage from "@/pages/more"
 
 function AppToaster() {
   const { mode } = useTheme()
@@ -25,10 +37,12 @@ export default function App() {
             <Route element={<AppShell />}>
               <Route index element={<HomePage />} />
               <Route path="habits" element={<HabitsPage />} />
-              <Route path="stats" element={<Soon title="Natijalar" emoji="📊" />} />
-              <Route path="club" element={<Soon title="Klub a'zolari" emoji="👭" />} />
+              <Route path="stats" element={<StatsPage />} />
+              <Route path="club" element={<ClubPage />} />
               <Route path="profile" element={<ProfilePage />} />
-              <Route path="profile/payments" element={<Soon title="To'lovlar" emoji="🧾" />} />
+              <Route path="profile/edit" element={<EditProfilePage />} />
+              <Route path="profile/payments" element={<PaymentsPage />} />
+              <Route path="more" element={<MorePage />} />
 
               <Route
                 path="admin"
@@ -38,13 +52,13 @@ export default function App() {
                   </RequireStaff>
                 }
               >
-                <Route index element={<Soon title="Dashboard" emoji="📈" />} />
-                <Route path="applications" element={<Soon title="Arizalar" emoji="📝" />} />
-                <Route path="members" element={<Soon title="A'zolar" emoji="👥" />} />
-                <Route path="payments" element={<Soon title="To'lovlar" emoji="💳" />} />
-                <Route path="broadcasts" element={<Soon title="E'lonlar" emoji="📢" />} />
-                <Route path="settings" element={<Soon title="Sozlamalar" emoji="⚙️" />} />
-                <Route path="audit" element={<Soon title="Audit" emoji="🔍" />} />
+                <Route index element={<AdminDashboard />} />
+                <Route path="applications" element={<AdminApplications />}  />
+                <Route path="members" element={<AdminMembers />} />
+                <Route path="broadcasts" element={<AdminBroadcasts />} />
+                <Route path="payments" element={<AdminPayments />} />
+                <Route path="settings" element={<AdminSettings />} />
+                <Route path="audit" element={<AdminAudit />} />
               </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />

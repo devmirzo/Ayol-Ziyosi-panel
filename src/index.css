@@ -142,3 +142,46 @@
     display: none;
   }
 }
+
+/* ===== iOS uslubi: yumaloqroq burchaklar, rang va harakatlar ===== */
+:root {
+  --tint: #E0566C;
+}
+
+.dark {
+  --tint: #FF9EAA;
+}
+
+@theme inline {
+  --color-tint: var(--tint);
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.5);
+  }
+
+  60% {
+    transform: scale(1.2);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@utility animate-pop {
+  animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+/* Bosilganda yengil kichrayish (iOS kabi) */
+@utility press {
+  transition: transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}

@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer"
 import { addDays, dateOfTs, daysLabel, hhmm, isoDow, tashkentDate } from "@/lib/dates"
-import { iconForHabit } from "@/lib/habit-utils"
+import { habitEmoji } from "@/lib/habit-utils"
 import {
   type Habit, useDeleteHabit, useHabits, useLogs, useSetLog, useStreakMap, useToggleActive,
 } from "@/lib/habits-data"
@@ -79,7 +79,6 @@ export function HabitSheet({
   const st = habit ? streaks.get(habit.id) : undefined
   const mark: Mark = logMap.get(today) === true ? "done" : logMap.get(today) === false ? "missed" : "none"
   const scheduledToday = !!habit && habit.is_active && habit.days_of_week.includes(isoDow(today))
-  const Icon = iconForHabit(habit?.title ?? "")
   const days14 = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13))
 
   return (
@@ -90,8 +89,7 @@ export function HabitSheet({
             <div className="space-y-5 overflow-y-auto px-5 pb-6 pt-2 safe-bottom">
               <div className="flex items-center gap-3">
                 <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
-                  <Icon className="size-6" />
-                </span>
+                <span className="text-[40px] leading-none">{habitEmoji(habit)}</span>                </span>
                 <div className="min-w-0">
                   <DrawerTitle className="truncate text-xl font-semibold">{habit.title}</DrawerTitle>
                   <DrawerDescription>

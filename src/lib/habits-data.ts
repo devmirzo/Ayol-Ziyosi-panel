@@ -13,7 +13,9 @@ export type Habit = {
   snooze_minutes: number
   is_active: boolean
   created_at: string
+  icon: string | null
 }
+
 export type Streak = {
   habit_id: string
   current_streak: number
@@ -39,7 +41,7 @@ export function useHabits() {
     queryFn: async (): Promise<Habit[]> => {
       const { data, error } = await supabase
         .from("habits")
-        .select("id,title,remind_at,days_of_week,snooze_minutes,is_active,created_at")
+        .select("id,title,remind_at,days_of_week,snooze_minutes,is_active,created_at,icon")
         .eq("member_id", me.id) // adminlar uchun ham faqat o'z odatlari
         .is("deleted_at", null)
         .order("remind_at")
@@ -76,13 +78,22 @@ export function useLogs(days = 28) {
     queryKey: ["logs", days, ids.join(",")],
     enabled: ids.length > 0,
     queryFn: async (): Promise<Log[]> => {
-      const { data, error } = await supabase
-        .from("habit_logs")
-        .select("habit_id,log_date,done")
-        .in("habit_id", ids)
-        .gte("log_date", addDays(tashkentDate(), -(days - 1)))
-      if (error) throw error
-      return data as Log[]
+      const since = addDays(tashkentDate(), -(days - 1))
+      const all: Log[] = []
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase
+          .from("habit_logs")
+          .select("habit_id,log_date,done")
+          .in("habit_id", ids)
+          .gte("log_date", since)
+          .order("log_date")
+          .order("habit_id")
+          .range(from, from + 999)
+        if (error) throw error
+        all.push(...(data as Log[]))
+        if (!data || data.length < 1000) break
+      }
+      return all
     },
   })
 }
@@ -125,12 +136,19 @@ export function useSaveHabit() {
   const me = useMe()
   const refresh = useRefreshAll()
   return useMutation({
-    mutationFn: async (v: { id?: string; title: string; remind_at: string; days_of_week: number[] }) => {
+        mutationFn: async (v: {
+      id?: string
+      title: string
+      remind_at: string
+      days_of_week: number[]
+      icon: string | null
+    }) => {
       const fields = {
         title: v.title,
         remind_at: v.remind_at,
         days_of_week: v.days_of_week,
         snooze_minutes: snoozeFor(v.title),
+        icon: v.icon,
       }
       const { error } = v.id
         ? await supabase.from("habits").update(fields).eq("id", v.id)

@@ -56,9 +56,5 @@ export function initTelegram() {
 }
 
 // iOS kabi yengil titrash (Telegram'da ishlaydi, brauzerda jim)
-export const haptic = {
-  tap: () => tg()?.HapticFeedback?.impactOccurred("light"),
-  select: () => tg()?.HapticFeedback?.selectionChanged(),
-  success: () => tg()?.HapticFeedback?.notificationOccurred("success"),
-  error: () => tg()?.HapticFeedback?.notificationOccurred("error"),
-}
+
+export { fx as haptic } from "@/lib/feedback"

@@ -3,7 +3,7 @@ import {
   Pill, Sparkles, Sun, Sunrise, Sunset, Wind, type LucideIcon,
 } from "lucide-react"
 
-const RULES: [RegExp, LucideIcon][] = [
+const ICON_RULES: [RegExp, LucideIcon][] = [
   [/bomdod|tong\b/i, Sunrise],
   [/peshin/i, Sun],
   [/asr|shom/i, Sunset],
@@ -20,11 +20,42 @@ const RULES: [RegExp, LucideIcon][] = [
   [/meditatsiya|nafas|dam olish/i, Wind],
 ]
 
-// Odat nomiga mos ikonka
 export function iconForHabit(title: string): LucideIcon {
-  return RULES.find(([re]) => re.test(title))?.[1] ?? Sparkles
+  return ICON_RULES.find(([re]) => re.test(title))?.[1] ?? Sparkles
 }
 
 // Bot bilan bir xil: namoz uchun "keyinroq" 15 daqiqa, boshqalar uchun 60
 export const snoozeFor = (title: string) =>
   /namoz|bomdod|peshin|asr|shom|xufton|tahajjud/i.test(title) ? 15 : 60
+
+// ===== Rangli emoji (nomiga qarab avtomatik, xohlasa a'zo o'zi tanlaydi) =====
+const EMOJI_RULES: [RegExp, string][] = [
+  [/bomdod|tong\b/i, "🌅"],
+  [/peshin/i, "☀️"],
+  [/asr/i, "🌤️"],
+  [/shom/i, "🌇"],
+  [/xufton|tahajjud/i, "🌙"],
+  [/namoz/i, "🕌"],
+  [/quron/i, "📖"],
+  [/zikr|tasbeh|duo/i, "📿"],
+  [/kitob|o['ʻ’]?qi|mutolaa/i, "📚"],
+  [/suv|ichish/i, "💧"],
+  [/piyoda|yur|qadam|sayr/i, "🚶‍♀️"],
+  [/uxla|uyqu|yot\b/i, "😴"],
+  [/yoga|meditatsiya|nafas/i, "🧘‍♀️"],
+  [/sport|mashq|yugur/i, "💪"],
+  [/dori|vitamin/i, "💊"],
+  [/ovqat|meva|sabzavot|salat|nonushta/i, "🥗"],
+  [/yoz|jurnal|kundalik/i, "✍️"],
+]
+
+export const emojiForTitle = (title: string) =>
+  EMOJI_RULES.find(([re]) => re.test(title))?.[1] ?? "✨"
+
+export const habitEmoji = (h: { title: string; icon?: string | null }) =>
+  h.icon || emojiForTitle(h.title)
+
+export const HABIT_EMOJIS = [
+  "🌅", "☀️", "🌤️", "🌇", "🌙", "🕌", "📿", "📖", "📚", "💧", "🚶‍♀️", "🏃‍♀️", "🧘‍♀️",
+  "💪", "🥗", "🍎", "💊", "😴", "✍️", "🧠", "🌸", "🌿", "❤️", "🦷", "☕", "🎯",
+]

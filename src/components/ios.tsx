@@ -1,31 +1,46 @@
 import type { ReactNode } from "react"
-import { ChevronRight, type LucideIcon } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { useNavigate } from "react-router-dom"
+import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react"
 import { statusLabel } from "@/lib/format"
 import { haptic } from "@/lib/telegram"
+import { cn } from "@/lib/utils"
 
-// Katta iOS uslubidagi sarlavha
+// Katta iOS sarlavhasi (34px), ichki sahifalarda "‹ Orqaga" bilan
 export function PageHeader({
   title,
   subtitle,
   action,
+  back,
 }: {
   title: string
   subtitle?: string
   action?: ReactNode
+  back?: boolean
 }) {
+  const navigate = useNavigate()
   return (
-    <header className="flex items-end justify-between gap-3 px-4 pb-3 pt-6">
-      <div className="min-w-0">
-        <h1 className="truncate text-[2rem] font-bold leading-tight tracking-tight">{title}</h1>
-        {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+    <header className="px-5 pb-3 pt-2">
+      {back && (
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="-ml-1.5 mb-1 flex h-11 items-center gap-0.5 text-[17px] text-tint active:opacity-60"
+        >
+          <ChevronLeft className="size-6" /> Orqaga
+        </button>
+      )}
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="truncate text-[34px] font-bold leading-[1.1] tracking-tight">{title}</h1>
+          {subtitle && <p className="mt-0.5 text-[15px] text-muted-foreground">{subtitle}</p>}
+        </div>
+        {action}
       </div>
-      {action}
     </header>
   )
 }
 
-// Guruhlangan (inset grouped) ro'yxat bloki
+// Guruhlangan (inset grouped) blok
 export function Section({
   title,
   footer,
@@ -40,22 +55,32 @@ export function Section({
   return (
     <section className={cn("px-4", className)}>
       {title && (
-        <h2 className="px-4 pb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <h2 className="px-4 pb-2 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
           {title}
         </h2>
       )}
-      <div className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border/60">
-        {children}
-      </div>
-      {footer && <p className="px-4 pt-1.5 text-xs text-muted-foreground">{footer}</p>}
+      <div className="divide-y divide-border/50 overflow-hidden rounded-3xl bg-card shadow-sm">{children}</div>
+      {footer && <p className="px-4 pt-2 text-[13px] leading-snug text-muted-foreground">{footer}</p>}
     </section>
   )
 }
 
-// Ro'yxat qatori: ikonka, sarlavha, pastki matn, o'ng tomondagi qiymat
+export function EmojiBadge({ emoji, size = 44 }: { emoji: string; size?: number }) {
+  return (
+    <span
+      className="grid shrink-0 place-items-center rounded-2xl bg-muted/60"
+      style={{ width: size, height: size, fontSize: size * 0.55 }}
+    >
+      {emoji}
+    </span>
+  )
+}
+
+// Ro'yxat qatori: ikonka (yoki emoji), sarlavha, pastki matn, o'ngdagi qiymat
 export function Row({
   icon: Icon,
   iconClass = "bg-primary text-primary-foreground",
+  leading,
   title,
   subtitle,
   trailing,
@@ -64,6 +89,7 @@ export function Row({
 }: {
   icon?: LucideIcon
   iconClass?: string
+  leading?: ReactNode
   title: ReactNode
   subtitle?: ReactNode
   trailing?: ReactNode
@@ -72,20 +98,24 @@ export function Row({
 }) {
   const body = (
     <>
-      {Icon && (
-        <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", iconClass)}>
-          <Icon className="size-[18px]" />
-        </span>
-      )}
+      {leading ??
+        (Icon && (
+          <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", iconClass)}>
+            <Icon className="size-5" />
+          </span>
+        ))}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px]">{title}</span>
-        {subtitle && <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>}
+        <span className="block truncate text-[17px]">{title}</span>
+        {subtitle && <span className="block truncate text-[14px] text-muted-foreground">{subtitle}</span>}
       </span>
-      {trailing && <span className="shrink-0 text-sm text-muted-foreground">{trailing}</span>}
-      {(chevron ?? !!onClick) && <ChevronRight className="size-4 shrink-0 text-muted-foreground/60" />}
+      {trailing !== undefined && trailing !== null && (
+        <span className="shrink-0 text-[16px] text-muted-foreground">{trailing}</span>
+      )}
+      {(chevron ?? !!onClick) && <ChevronRight className="size-5 shrink-0 text-muted-foreground/50" />}
     </>
   )
-  if (!onClick) return <div className="flex items-center gap-3 px-4 py-3">{body}</div>
+  const cls = "flex min-h-[56px] w-full items-center gap-3 px-4 py-2.5 text-left"
+  if (!onClick) return <div className={cls}>{body}</div>
   return (
     <button
       type="button"
@@ -93,7 +123,7 @@ export function Row({
         haptic.tap()
         onClick()
       }}
-      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-muted/70"
+      className={cn(cls, "transition-colors active:bg-muted/70")}
     >
       {body}
     </button>
@@ -112,19 +142,20 @@ export function Segmented<T extends string>({
 }) {
   return (
     <div
-      className="grid gap-1 rounded-xl bg-muted p-1"
+      className="grid gap-1 rounded-2xl bg-muted p-1"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
+          data-silent
           onClick={() => {
             haptic.select()
             onChange(o.value)
           }}
           className={cn(
-            "rounded-lg py-2 text-sm font-medium transition-all",
+            "h-10 rounded-xl text-[15px] font-medium transition-all",
             value === o.value ? "bg-card shadow-sm" : "text-muted-foreground"
           )}
         >
@@ -144,7 +175,7 @@ const pillStyles: Record<string, string> = {
 
 export function StatusPill({ status }: { status: string }) {
   return (
-    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", pillStyles[status])}>
+    <span className={cn("rounded-full px-3 py-1 text-[13px] font-semibold", pillStyles[status])}>
       {statusLabel[status] ?? status}
     </span>
   )
@@ -159,10 +190,10 @@ export function Avatar({ name, src, size = 56 }: { name: string; src?: string; s
     .join("")
   const style = { width: size, height: size }
   return src ? (
-    <img src={src} alt="" className="rounded-full object-cover" style={style} />
+    <img src={src} alt="" className="shrink-0 rounded-full object-cover" style={style} />
   ) : (
     <div
-      className="grid place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground"
+      className="grid shrink-0 place-items-center rounded-full bg-secondary font-semibold text-secondary-foreground"
       style={{ ...style, fontSize: size * 0.36 }}
     >
       {initials}

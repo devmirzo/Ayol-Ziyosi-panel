@@ -1,5 +1,7 @@
+import { useQuery } from "@tanstack/react-query"
 import { NavLink, Outlet } from "react-router-dom"
 import { PageHeader } from "@/components/ios"
+import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
 
 const items = [
@@ -13,6 +15,18 @@ const items = [
 ]
 
 export default function AdminLayout() {
+  const { data: pending } = useQuery({
+    queryKey: ["admin-pending"],
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("registrations")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "submitted")
+      return count ?? 0
+    },
+  })
+
   return (
     <div>
       <PageHeader title="Admin" />
@@ -25,12 +39,17 @@ export default function AdminLayout() {
             replace
             className={({ isActive }) =>
               cn(
-                "shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                "flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                 isActive ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
               )
             }
           >
             {i.label}
+            {i.to === "/admin/applications" && !!pending && (
+              <span className="grid min-w-5 place-items-center rounded-full bg-destructive px-1.5 text-[11px] font-semibold leading-5 text-white">
+                {pending}
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>

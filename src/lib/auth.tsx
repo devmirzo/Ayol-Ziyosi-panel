@@ -33,6 +33,7 @@ export type AuthState =
 
 const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/auth-telegram`
 const ANON = import.meta.env.VITE_SUPABASE_ANON_KEY as string
+const ME_COLUMNS = "id,telegram_id,username,full_name,role,status,subscription_until,timezone"
 
 type LoginOk = { token: string; exp: number; member_id: string }
 
@@ -99,7 +100,7 @@ function scheduleRefresh(exp: number, onFail: () => void) {
   }, ms)
 }
 
-type Ctx = { state: AuthState; retry: () => void }
+type Ctx = { state: AuthState; retry: () => void; refreshMe: () => Promise<void> }
 const AuthContext = createContext<Ctx | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -119,7 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data, error } = await supabase
       .from("members")
-      .select("id,telegram_id,username,full_name,role,status,subscription_until,timezone")
+      .select(ME_COLUMNS)
       .eq("id", r.member_id)
       .single()
     if (error || !data) {
@@ -137,7 +138,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(refreshTimer)
   }, [start])
 
-  return <AuthContext.Provider value={{ state, retry: start }}>{children}</AuthContext.Provider>
+  // Profil o'zgargach (masalan, ism) ma'lumotni qayta yuklash
+  const refreshMe = useCallback(async () => {
+    if (state.kind !== "ready") return
+    const { data } = await supabase.from("members").select(ME_COLUMNS).eq("id", state.me.id).single()
+    if (data) setState({ kind: "ready", me: data as Me })
+  }, [state])
+
+  return (
+    <AuthContext.Provider value={{ state, retry: start, refreshMe }}>{children}</AuthContext.Provider>
+  )
 }
 
 export function useAuth() {

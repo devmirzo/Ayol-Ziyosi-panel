@@ -5,6 +5,7 @@ let token: string | null = null
 export const setAccessToken = (t: string | null) => {
   token = t
 }
+export const getAccessToken = () => token
 
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL as string,
