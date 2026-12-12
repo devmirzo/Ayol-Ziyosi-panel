@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react"
-import { CalendarClock, CalendarOff, Crown, Flame, Lock, Plus, type LucideIcon } from "lucide-react"import { HabitCard } from "@/components/habit-card"
+import { CalendarClock, CalendarOff, Crown, Flame, Lock, Plus, type LucideIcon } from "lucide-react"
+import { HabitCard } from "@/components/habit-card"
 import { HabitForm } from "@/components/habit-form"
 import { HabitSheet } from "@/components/habit-sheet"
 import { ProgressRing } from "@/components/progress-ring"
