@@ -7,8 +7,12 @@ export const setAccessToken = (t: string | null) => {
 }
 export const getAccessToken = () => token
 
-export const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL as string,
-  import.meta.env.VITE_SUPABASE_ANON_KEY as string,
-  { accessToken: async () => token }
-)
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+if (!url || !key) {
+  throw new Error(
+    "Sozlama yetishmayapti: VITE_SUPABASE_URL yoki VITE_SUPABASE_ANON_KEY (Vercel → Settings → Environment Variables, so'ng Redeploy)"
+  )
+}
+
+export const supabase = createClient(url, key, { accessToken: async () => token })
